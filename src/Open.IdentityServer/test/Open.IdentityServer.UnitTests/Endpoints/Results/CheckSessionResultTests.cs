@@ -90,4 +90,42 @@ public class CheckSessionResultTests
             html.Should().Contain($"<script id='cookie-name' type='application/json'>{cookieName}</script>");
         }
     }
+
+    [Fact]
+    public async Task CheckSessionResult_Execute_ShouldUseCookieNameOfDerivedOptions_When_ItIsOverridden()
+    {
+        // Arrange
+        _options.Authentication = new OverriddenCookieNameOptions("tenant.session");
+
+        // Act
+        var html = await RenderAsync(_options);
+
+        // Assert
+        html.Should().Contain("<script id='cookie-name' type='application/json'>tenant.session</script>");
+    }
+
+    private static async Task<string> RenderAsync(IdentityServerOptions options)
+    {
+        var context = new DefaultHttpContext();
+        context.Response.Body = new MemoryStream();
+
+        await new CheckSessionResult(options).ExecuteAsync(context);
+
+        context.Response.Body.Seek(0, SeekOrigin.Begin);
+        using var reader = new StreamReader(context.Response.Body);
+
+        return await reader.ReadToEndAsync();
+    }
+
+    private class OverriddenCookieNameOptions : AuthenticationOptions
+    {
+        private readonly string _cookieName;
+
+        public OverriddenCookieNameOptions(string cookieName)
+        {
+            _cookieName = cookieName;
+        }
+
+        public override string CheckSessionCookieName => _cookieName;
+    }
 }

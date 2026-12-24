@@ -44,7 +44,7 @@ public class AuthenticationOptions
     /// <summary>
     /// Gets or sets the name of the cookie used for the check session endpoint.
     /// </summary>
-    public string CheckSessionCookieName { get; set; } = IdentityServerConstants.DefaultCheckSessionCookieName;
+    public virtual string CheckSessionCookieName { get; set; } = IdentityServerConstants.DefaultCheckSessionCookieName;
         
     /// <summary>
     /// Gets or sets the domain of the cookie used for the check session endpoint. Defaults to null.
