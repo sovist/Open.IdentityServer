@@ -1,4 +1,5 @@
 // Copyright (c) 2026, Rock Solid Knowledge Ltd
+// Modified by Oleksandr Semeniuk, 2026. See FORK.md.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 using System.Collections.Specialized;

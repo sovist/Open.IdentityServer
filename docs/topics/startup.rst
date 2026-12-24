@@ -1,3 +1,5 @@
+.. Modified by Oleksandr Semeniuk, 2026. See FORK.md.
+
 .. _refStartup:
 Startup
 =======

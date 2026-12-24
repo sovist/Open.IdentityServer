@@ -1,3 +1,5 @@
+.. Modified by Oleksandr Semeniuk, 2026. See FORK.md.
+
 Deployment
 ==========
 Your identity server is *just* a standard ASP.NET Core application including the Open.IdentityServer middleware.

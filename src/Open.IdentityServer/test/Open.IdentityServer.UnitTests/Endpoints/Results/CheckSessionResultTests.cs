@@ -1,4 +1,5 @@
 // Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+// Modified by Oleksandr Semeniuk, 2026. See FORK.md.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
