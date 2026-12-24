@@ -1,0 +1,33 @@
+<Project>
+    <!-- Turns the build into this fork's packages. Imported by src/Directory.Build.targets only when ForkVersion is set. See FORK.md. -->
+    <PropertyGroup>
+        <!-- The upstream version this build is, or is about to become. A release is this version or a prerelease of it. -->
+        <ForkUpstreamVersion>3.1.7</ForkUpstreamVersion>
+        <MinVerVersionOverride>$(ForkVersion)</MinVerVersionOverride>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="$(PackageId.StartsWith('Open.IdentityServer'))">
+        <PackageId>Fork.$(PackageId)</PackageId>
+        <Authors>$(Authors);Oleksandr Semeniuk</Authors>
+        <Description>$(Description). Published from a fork that adds extension points upstream doesn't have. Same assembly and namespaces as upstream. Not affiliated with Rock Solid Knowledge.</Description>
+        <PackageProjectUrl>https://github.com/sovist/Open.IdentityServer</PackageProjectUrl>
+        <PackageReleaseNotes>https://github.com/sovist/Open.IdentityServer/blob/fork/release/FORK.md</PackageReleaseNotes>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <PackageIcon></PackageIcon>
+    </PropertyGroup>
+
+    <ItemGroup Condition="$(PackageId.StartsWith('Fork.Open.IdentityServer'))">
+        <None Remove="../../../README.md;../../../OpenIdentityServerIcon.png" />
+        <None Include="$(MSBuildThisFileDirectory)../FORK-PACKAGE.md" Pack="true" Visible="false" PackagePath="README.md" />
+        <None Include="$(MSBuildThisFileDirectory)../LICENSE" Pack="true" Visible="false" PackagePath="" />
+    </ItemGroup>
+
+    <!-- The packages reference each other under the fork's ids, at exactly this version -->
+    <ItemGroup>
+        <ForkedPackage Include="Open.IdentityServer;Open.IdentityServer.Storage;Open.IdentityServer.EntityFramework;Open.IdentityServer.EntityFramework.Storage;Open.IdentityServer.AspNetIdentity" />
+        <UnreferencedForkedPackage Include="@(ForkedPackage)" Exclude="@(PackageReference)" />
+        <ForkedPackage Remove="@(UnreferencedForkedPackage)" />
+        <PackageReference Remove="@(ForkedPackage)" />
+        <PackageReference Include="@(ForkedPackage->'Fork.%(Identity)')" Version="[$(ForkVersion)]" />
+    </ItemGroup>
+</Project>

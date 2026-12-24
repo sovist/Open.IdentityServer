@@ -72,4 +72,7 @@
             <AssemblyVersion>$(MinVerMajor).$(MinVerMinor).$(MinVerPatch).0</AssemblyVersion>
         </PropertyGroup>
     </Target>
+
+    <!-- Modified by Oleksandr Semeniuk, 2026. See FORK.md. -->
+    <Import Project="../fork/Fork.targets" Condition="'$(ForkVersion)' != ''"/>
 </Project>
