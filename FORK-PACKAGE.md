@@ -5,6 +5,7 @@ A build of [Open.IdentityServer](https://github.com/RockSolidKnowledge/Open.Iden
 - **Same assemblies and namespaces** as upstream (`using Open.IdentityServer;`): switching between a package and its upstream counterpart changes only the package reference. Don't reference both in one application.
 - **Same behavior by default**, apart from the check session fix below. Each extension point does nothing until you use it.
 - **Five packages**, always used at the same version: `Fork.Open.IdentityServer`, `.Storage`, `.EntityFramework`, `.EntityFramework.Storage` and `.AspNetIdentity`.
+- **.NET 10 and .NET 11**: each package holds a build for both, and NuGet picks the one that matches your application. Upstream's packages are built for .NET 10 only.
 - **Versions** follow upstream's: `3.1.7` is upstream 3.1.7 plus the changes below. `3.1.7-preview.N` was built before upstream released 3.1.7.
 
 ## What differs from upstream

@@ -8,6 +8,13 @@
         <IdentityServerVersion>3.1.6-*</IdentityServerVersion>
     </PropertyGroup>
 
+    <!-- Modified by Oleksandr Semeniuk, 2026. See FORK.md. -->
+    <PropertyGroup Condition="'$(TargetFramework)' == 'net11.0'">
+        <FrameworkVersion>11.0.1</FrameworkVersion>
+        <ExtensionsVersion>11.0.1</ExtensionsVersion>
+        <EntityFrameworkVersion>11.0.1</EntityFrameworkVersion>
+    </PropertyGroup>
+
     <ItemGroup>
         <!--build related-->
         <PackageReference Include="MinVer" Version="7.0.0" PrivateAssets="All"/>
@@ -65,6 +72,13 @@
         <PackageReference Update="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
         <PackageReference Update="Microsoft.EntityFrameworkCore.Sqlite" Version="$(EntityFrameworkVersion)" />
         <PackageReference Update="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.3" />
+    </ItemGroup>
+
+    <!-- Modified by Oleksandr Semeniuk, 2026. See FORK.md. -->
+    <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
+        <PackageReference Update="System.Text.Json" Version="11.0.1"/>
+        <PackageReference Update="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
+        <PackageReference Update="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.5" />
     </ItemGroup>
 
     <Target Name="SetAssemblyVersion" AfterTargets="MinVer">

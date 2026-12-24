@@ -2,7 +2,8 @@
 
     <PropertyGroup>
         <PackageId>Open.IdentityServer.AspNetIdentity</PackageId>
-        <TargetFramework>net10.0</TargetFramework>
+        <!-- Modified by Oleksandr Semeniuk, 2026. See FORK.md. -->
+        <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
 
         <Description>ASP.NET Core Identity Integration for Open.IdentityServer</Description>
         <Authors>Brock Allen;Dominick Baier;Rock Solid Knowledge</Authors>

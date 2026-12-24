@@ -26,7 +26,11 @@ These commits aren't upstream pull requests. Read upstream's `CONTRIBUTING.md` a
 
 `Fork.Open.IdentityServer`, `Fork.Open.IdentityServer.Storage`, `Fork.Open.IdentityServer.EntityFramework`, `Fork.Open.IdentityServer.EntityFramework.Storage` and `Fork.Open.IdentityServer.AspNetIdentity`. The `Open.IdentityServer*` ids belong to upstream. Assembly names, namespaces and the strong-name key stay upstream's, so consumers switch packages without touching code.
 
-`fork/Fork.targets` does all of it when the build gets `-p:ForkVersion=<version>`: ids, metadata, readme, and references between the five packages at exactly that version. Without the property the build is upstream's. Upstream's icon isn't packed.
+`fork/Fork.targets` does all of it when the build gets `-p:ForkVersion=<version>`: ids, metadata, readme, and references between the five packages at exactly that version. Without the property the ids and metadata are upstream's. Upstream's icon isn't packed.
+
+**Frameworks**: each package holds a .NET 10 and a .NET 11 build of the same source, and NuGet gives an application the one that matches it. Upstream builds only for .NET 10. The projects list both in `TargetFrameworks`; `src/Directory.Build.targets` sets the versions of the Microsoft, Npgsql and SQLite packages for .NET 11 in its two `net11.0` blocks. Building needs the .NET 11 SDK (`global.json`), and running the tests needs the .NET 10 runtime as well.
+
+When upstream raises a .NET 10 package version, raise its .NET 11 counterpart too. To add or drop a framework, change `TargetFrameworks`, those blocks, `global.json` and the SDKs in `publish-fork.yml`; dropping one breaks its consumers, so say so in the release.
 
 **Version** = `ForkUpstreamVersion` in `fork/Fork.targets`: the upstream release the build is based on. A build on upstream commits that aren't released yet is a prerelease of the next version (`3.1.7-preview.1`); publish `3.1.7` only once `fork/release` sits on upstream's `3.1.7` tag. Publish a preview first when no consumer has run the build yet.
 
@@ -49,7 +53,7 @@ git tag fork/3.1.7-preview.1 fork/release
 git push origin fork/3.1.7-preview.1
 ```
 
-`publish-fork.yml` checks the version, packs the five packages, runs every test project against them and pushes them to nuget.org. `workflow_dispatch` reruns a release for an existing tag. If only some of the five were pushed, a rerun fails on the first one that exists: release the next version instead.
+`publish-fork.yml` checks the version, packs the five packages, runs every test project against them on both frameworks and pushes them to nuget.org. `workflow_dispatch` reruns a release for an existing tag. If only some of the five were pushed, a rerun fails on the first one that exists: release the next version instead.
 
 Authentication is nuget.org **Trusted Publishing**: a policy on the package owner's nuget.org account bound to repository `sovist/Open.IdentityServer` and workflow file `publish-fork.yml`. No secret is stored in the repository.
 
@@ -60,7 +64,7 @@ Upstream's `nuget-publish.yml` stays as it is, but disable it under Actions. It 
 1. Sync `main` on GitHub, then `git fetch origin` and `git fetch upstream --tags`.
 2. Read what changed in the files the fork edits: `git diff <old>..<new> -- $(git diff --name-only --diff-filter=M <old>..fork/release)`, where `<old>` is the upstream commit the fork sits on.
 3. `git rebase --onto <new-tag> <old> fork/release`. Drop a commit whose change upstream now has.
-4. Set `ForkUpstreamVersion` to the new version, run `fork/pack.sh`, push with `--force-with-lease`, and release.
+4. Set `ForkUpstreamVersion` to the new version, raise the .NET 11 package versions if upstream raised the .NET 10 ones, run `fork/pack.sh`, push with `--force-with-lease`, and release.
 
 Every upstream file the fork changes carries the line `Modified by Oleksandr Semeniuk, 2026. See FORK.md.`, because the Apache license requires a notice in modified files. Add it to each upstream file you change for the first time.
 

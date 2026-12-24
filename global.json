@@ -1,6 +1,7 @@
+// Modified by Oleksandr Semeniuk, 2026. See FORK.md.
 {
   "sdk": {
-    "version": "10.0.0",
+    "version": "11.0.0",
     "rollForward": "latestMinor",
     "allowPrerelease": false
   }

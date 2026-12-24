@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Packs the fork's five packages as <version> into nuget/ and runs every test project against them.
+# Packs the fork's five packages as <version> into nuget/ and runs every test project against them, on .NET 10 and .NET 11.
 # Usage: bash fork/pack.sh <version>
 set -euo pipefail
 
@@ -14,6 +14,7 @@ for project in Storage Open.IdentityServer EntityFramework.Storage EntityFramewo
     dotnet pack "src/$project/src" --configuration Release -p:ForkVersion="$version" --output nuget
 done
 
+# One framework at a time: the EF tests of both use the same LocalDB databases
 for tests in \
     src/Storage/tests/Open.IdentityServer.Storage.UnitTests \
     src/Open.IdentityServer/test/Open.IdentityServer.UnitTests \
@@ -21,5 +22,5 @@ for tests in \
     src/EntityFramework.Storage/test/UnitTests \
     src/EntityFramework.Storage/test/IntegrationTests \
     src/EntityFramework/test/Open.IdentityServer.EntityFramework.Tests; do
-    dotnet test "$tests" --configuration Release -p:ForkVersion="$version"
+    dotnet test "$tests" --configuration Release -p:ForkVersion="$version" -p:TestTfmsInParallel=false
 done
