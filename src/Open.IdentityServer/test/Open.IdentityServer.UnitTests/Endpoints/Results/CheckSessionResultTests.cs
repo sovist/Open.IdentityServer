@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
+using System.Collections.Concurrent;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -102,6 +103,30 @@ public class CheckSessionResultTests
 
         // Assert
         html.Should().Contain("<script id='cookie-name' type='application/json'>tenant.session</script>");
+    }
+
+    [Fact]
+    public async Task CheckSessionResult_Execute_ShouldReturnOwnCookieName_When_RequestsRunConcurrently()
+    {
+        // Arrange
+        var mismatches = new ConcurrentBag<string>();
+
+        // Act
+        await Parallel.ForEachAsync(Enumerable.Range(0, 20000), async (i, _) =>
+        {
+            var options = new IdentityServerOptions();
+            options.Authentication.CheckSessionCookieName = $"tenant{i % 4}.session";
+
+            var html = await RenderAsync(options);
+
+            if (!html.Contains($">{options.Authentication.CheckSessionCookieName}</script>"))
+            {
+                mismatches.Add(options.Authentication.CheckSessionCookieName);
+            }
+        });
+
+        // Assert
+        mismatches.Should().BeEmpty();
     }
 
     private static async Task<string> RenderAsync(IdentityServerOptions options)

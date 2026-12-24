@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
+using System.Threading;
 using System.Threading.Tasks;
 using Open.IdentityServer.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -23,9 +24,8 @@ internal class CheckSessionResult : IEndpointResult
     }
 
     private IdentityServerOptions _options;
-    private static volatile string FormattedHtml;
-    private static readonly object Lock = new object();
-    private static volatile string LastCheckSessionCookieName;
+    // the name and its html are replaced together, so a request never gets the html of another cookie name
+    private static CachedHtml LastHtml;
 
     private void Init(HttpContext context)
     {
@@ -46,21 +46,19 @@ internal class CheckSessionResult : IEndpointResult
     {
         context.Response.AddScriptCspHeaders(_options.Csp, "sha256-fa5rxHhZ799izGRP38+h4ud5QXNT0SFaFlh4eqDumBI=");
     }
-    private string GetHtml(string cookieName)
+    private static string GetHtml(string cookieName)
     {
-        if (cookieName != LastCheckSessionCookieName)
+        var cached = Volatile.Read(ref LastHtml);
+        if (cached == null || cached.CookieName != cookieName)
         {
-            lock (Lock)
-            {
-                if (cookieName != LastCheckSessionCookieName)
-                {
-                    FormattedHtml = Html.Replace("{cookieName}", cookieName);
-                    LastCheckSessionCookieName = cookieName;
-                }
-            }
+            cached = new CachedHtml(cookieName, Html.Replace("{cookieName}", cookieName));
+            Volatile.Write(ref LastHtml, cached);
         }
-        return FormattedHtml;
+
+        return cached.Html;
     }
+
+    private sealed record CachedHtml(string CookieName, string Html);
 
     private const string Html = @"
 <!DOCTYPE html>
