@@ -11,11 +11,11 @@ using Microsoft.Extensions.Caching.Distributed;
 namespace Open.IdentityServer.Stores.Default;
 
 /// <summary>
-/// Implementation of IAuthorizationParametersMessageStore that uses the IDistributedCache.
+/// Implementation of IAuthorizationParametersMessageStore that uses the IIdentityDistributedCache.
 /// </summary>
 public class DistributedCacheAuthorizationParametersMessageStore : IAuthorizationParametersMessageStore
 {
-    private readonly IDistributedCache _distributedCache;
+    private readonly IIdentityDistributedCache _distributedCache;
     private readonly IHandleGenerationService _handleGenerationService;
 
     /// <summary>
@@ -23,7 +23,7 @@ public class DistributedCacheAuthorizationParametersMessageStore : IAuthorizatio
     /// </summary>
     /// <param name="distributedCache">The distributed cache used to store and retrieve serialized authorization parameter messages.</param>
     /// <param name="handleGenerationService">The service used to generate unique cache keys for stored messages.</param>
-    public DistributedCacheAuthorizationParametersMessageStore(IDistributedCache distributedCache, IHandleGenerationService handleGenerationService)
+    public DistributedCacheAuthorizationParametersMessageStore(IIdentityDistributedCache distributedCache, IHandleGenerationService handleGenerationService)
     {
         _distributedCache = distributedCache;
         _handleGenerationService = handleGenerationService;

@@ -5,10 +5,11 @@ using Microsoft.Extensions.Caching.Distributed;
 using System.Collections.Concurrent;
 using System.Threading;
 using System.Threading.Tasks;
+using Open.IdentityServer.Services;
 
 namespace IdentityServer.UnitTests.Common;
 
-internal class MockDistributedCache : IDistributedCache
+internal class MockDistributedCache : IIdentityDistributedCache
 {
     public readonly ConcurrentDictionary<string, byte[]> Entries = new();
 

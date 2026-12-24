@@ -12,7 +12,7 @@ namespace Open.IdentityServer.UnitTests.Services.Default;
 
 public class DefaultReplayCacheTests
 {
-    private Mock<IDistributedCache> _cache = new();
+    private Mock<IIdentityDistributedCache> _cache = new();
     private Mock<ITelemetryService> _telemetry = new();
     private Mock<ITrace> _trace = new();
     

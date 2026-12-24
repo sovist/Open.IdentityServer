@@ -196,6 +196,7 @@ public static class IdentityServerBuilderExtensionsCore
 
         builder.Services.TryAddTransient<IDeviceFlowThrottlingService, DistributedDeviceFlowThrottlingService>();
         builder.Services.AddDistributedMemoryCache();
+        builder.Services.TryAddTransient<IIdentityDistributedCache, DefaultIdentityDistributedCache>();
 
         return builder;
     }

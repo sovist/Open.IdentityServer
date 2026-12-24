@@ -13,12 +13,12 @@ using System.Threading.Tasks;
 namespace Open.IdentityServer.Services;
 
 /// <summary>
-/// The default device flow throttling service using IDistributedCache.
+/// The default device flow throttling service using IIdentityDistributedCache.
 /// </summary>
 /// <seealso cref="Open.IdentityServer.Services.IDeviceFlowThrottlingService" />
 public class DistributedDeviceFlowThrottlingService : IDeviceFlowThrottlingService
 {
-    private readonly IDistributedCache _cache;
+    private readonly IIdentityDistributedCache _cache;
     private readonly IClientStore _clientStore;
     private readonly TimeProvider _clock;
     private readonly IdentityServerOptions _options;
@@ -35,7 +35,7 @@ public class DistributedDeviceFlowThrottlingService : IDeviceFlowThrottlingServi
     /// <param name="options">The options.</param>
     /// <param name="telemetry">The telemetry</param>
     public DistributedDeviceFlowThrottlingService(
-        IDistributedCache cache,
+        IIdentityDistributedCache cache,
         IClientStore clientStore,
         TimeProvider clock,
         IdentityServerOptions options, 

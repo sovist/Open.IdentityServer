@@ -9,13 +9,13 @@ using Microsoft.Extensions.Caching.Distributed;
 namespace Open.IdentityServer.Services;
 
 /// <summary>
-/// Default implementation of the replay cache using IDistributedCache
+/// Default implementation of the replay cache using IIdentityDistributedCache
 /// </summary>
 public class DefaultReplayCache : IReplayCache
 {
     private const string Prefix = nameof(DefaultReplayCache) + ":";
         
-    private readonly IDistributedCache _cache;
+    private readonly IIdentityDistributedCache _cache;
     private readonly ITelemetryService _telemetry;
 
     /// <summary>
@@ -23,7 +23,7 @@ public class DefaultReplayCache : IReplayCache
     /// </summary>
     /// <param name="cache">The distributed cache used to store and look up replay-detection entries.</param>
     /// <param name="telemetry">The telemetry service</param>
-    public DefaultReplayCache(IDistributedCache cache, ITelemetryService telemetry)
+    public DefaultReplayCache(IIdentityDistributedCache cache, ITelemetryService telemetry)
     {
         _cache = cache;
         _telemetry = telemetry;

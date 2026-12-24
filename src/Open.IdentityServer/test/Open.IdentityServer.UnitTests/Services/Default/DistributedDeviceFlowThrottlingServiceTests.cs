@@ -214,7 +214,7 @@ public class DistributedDeviceFlowThrottlingServiceTests
     }
 }
 
-internal class TestCache : IDistributedCache
+internal class TestCache : IIdentityDistributedCache
 {
     public readonly Dictionary<string, Tuple<byte[], DistributedCacheEntryOptions>> Items = new();
 

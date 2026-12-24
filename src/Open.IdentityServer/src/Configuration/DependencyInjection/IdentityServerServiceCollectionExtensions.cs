@@ -3,7 +3,10 @@
 
 
 using Open.IdentityServer.Configuration;
+using Open.IdentityServer.Services;
+using Open.IdentityServer.Services.Default;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using System;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
@@ -88,6 +91,8 @@ public static class IdentityServerServiceCollectionExtensions
                 schemes,
                 svcs.GetRequiredService<IHttpContextAccessor>())
         );
+
+        services.TryAddTransient<IIdentityDistributedCache, DefaultIdentityDistributedCache>();
 
         return services;
     }

@@ -65,3 +65,5 @@ The following components rely on ``IDistributedCache``:
 * ``DefaultReplayCache``
 * ``DistributedDeviceFlowThrottlingService``
 * ``DistributedCacheAuthorizationParametersMessageStore``
+
+They reach it through ``IIdentityDistributedCache``. To store their entries under other keys, for example with a prefix, derive from ``DefaultIdentityDistributedCache``, override ``GetKey`` and register the class as ``IIdentityDistributedCache``.

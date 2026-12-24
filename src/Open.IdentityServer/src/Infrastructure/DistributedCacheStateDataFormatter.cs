@@ -9,11 +9,12 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.DependencyInjection;
+using Open.IdentityServer.Services;
 
 namespace Open.IdentityServer.Infrastructure;
 
 /// <summary>
-/// State formatter using IDistributedCache
+/// State formatter using IIdentityDistributedCache
 /// </summary>
 public class DistributedCacheStateDataFormatter : ISecureDataFormat<AuthenticationProperties>
 {
@@ -33,7 +34,7 @@ public class DistributedCacheStateDataFormatter : ISecureDataFormat<Authenticati
 
     private string CacheKeyPrefix => "DistributedCacheStateDataFormatter";
 
-    private IDistributedCache Cache => _httpContext.HttpContext.RequestServices.GetRequiredService<IDistributedCache>();
+    private IIdentityDistributedCache Cache => _httpContext.HttpContext.RequestServices.GetRequiredService<IIdentityDistributedCache>();
     private IDataProtector Protector => _httpContext.HttpContext.RequestServices.GetRequiredService<IDataProtectionProvider>().CreateProtector(CacheKeyPrefix, _name);
 
     /// <summary>
