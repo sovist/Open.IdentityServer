@@ -93,6 +93,9 @@ Additional services
 * ``AddCustomAuthorizeRequestValidator``
     Adds ``ICustomAuthorizeRequestValidator`` implementation to customize request parameter validation at the authorization endpoint.
 
+* ``AddAuthorizeDefaultScopeProvider``
+    Adds ``IAuthorizeDefaultScopeProvider`` implementation to supply the scope of an authorize request that sends none. Without one, such a request is refused.
+
 * ``AddCustomTokenRequestValidator``
     Adds ``ICustomTokenRequestValidator`` implementation to customize request parameter validation at the token endpoint.
 

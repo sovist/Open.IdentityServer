@@ -213,7 +213,8 @@ internal static class Factory
         JwtRequestValidator jwtRequestValidator = null,
         IJwtRequestUriHttpClient jwtRequestUriHttpClient = null,
         ITelemetryService telemetry = null,
-        MockLogger<AuthorizeRequestValidator> logger = null)
+        MockLogger<AuthorizeRequestValidator> logger = null,
+        IAuthorizeDefaultScopeProvider defaultScopeProvider = null)
     {
         if (options == null)
         {
@@ -285,6 +286,7 @@ internal static class Factory
             jwtRequestValidator,
             jwtRequestUriHttpClient,
             parService,
+            defaultScopeProvider ?? new DefaultAuthorizeDefaultScopeProvider(),
             telemetry,
             logger ?? TestLogger.Create<AuthorizeRequestValidator>());
     }

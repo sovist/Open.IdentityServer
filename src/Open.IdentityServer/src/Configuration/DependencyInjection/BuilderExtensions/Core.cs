@@ -226,6 +226,7 @@ public static class IdentityServerBuilderExtensionsCore
         // optional
         builder.Services.TryAddTransient<ICustomTokenValidator, DefaultCustomTokenValidator>();
         builder.Services.TryAddTransient<ICustomAuthorizeRequestValidator, DefaultCustomAuthorizeRequestValidator>();
+        builder.Services.TryAddTransient<IAuthorizeDefaultScopeProvider, DefaultAuthorizeDefaultScopeProvider>();
         
         return builder;
     }

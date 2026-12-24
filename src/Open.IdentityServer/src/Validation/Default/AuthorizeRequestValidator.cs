@@ -30,6 +30,7 @@ internal class AuthorizeRequestValidator : IAuthorizeRequestValidator
     private readonly JwtRequestValidator _jwtRequestValidator;
     private readonly IJwtRequestUriHttpClient _jwtRequestUriHttpClient;
     private readonly IPushedAuthorizationRequestService _parService;
+    private readonly IAuthorizeDefaultScopeProvider _defaultScopeProvider;
     private readonly ITelemetryService _telemetry;
     private readonly ILogger _logger;
 
@@ -46,6 +47,7 @@ internal class AuthorizeRequestValidator : IAuthorizeRequestValidator
         JwtRequestValidator jwtRequestValidator,
         IJwtRequestUriHttpClient jwtRequestUriHttpClient,
         IPushedAuthorizationRequestService parService,
+        IAuthorizeDefaultScopeProvider defaultScopeProvider,
         ITelemetryService telemetry,
         ILogger<AuthorizeRequestValidator> logger)
     {
@@ -58,6 +60,7 @@ internal class AuthorizeRequestValidator : IAuthorizeRequestValidator
         _userSession = userSession;
         _jwtRequestUriHttpClient = jwtRequestUriHttpClient;
         _parService = parService;
+        _defaultScopeProvider = defaultScopeProvider;
         _telemetry = telemetry;
         _logger = logger;
     }
@@ -608,12 +611,33 @@ internal class AuthorizeRequestValidator : IAuthorizeRequestValidator
         return Valid(request);
     }
 
+    /// <summary>
+    /// Asks for the client's default scope and writes it into the raw parameters,
+    /// so the login, consent and callback steps that rebuild the request from them carry it too.
+    /// </summary>
+    /// <returns>The default scope, or null or empty when the client has none.</returns>
+    private async Task<string> ApplyDefaultScopeAsync(ValidatedAuthorizeRequest request)
+    {
+        var scope = await _defaultScopeProvider.GetDefaultScopeAsync(request.Client);
+        if (scope.IsPresent())
+        {
+            request.Raw.Set(OidcConstants.AuthorizeRequest.Scope, scope);
+        }
+
+        return scope;
+    }
+
     private async Task<AuthorizeRequestValidationResult> ValidateScopeAsync(ValidatedAuthorizeRequest request)
     {
         //////////////////////////////////////////////////////////
         // scope must be present
         //////////////////////////////////////////////////////////
         var scope = request.Raw.Get(OidcConstants.AuthorizeRequest.Scope);
+        if (scope.IsMissing())
+        {
+            scope = await ApplyDefaultScopeAsync(request);
+        }
+
         if (scope.IsMissing())
         {
             LogError("scope is missing", request);

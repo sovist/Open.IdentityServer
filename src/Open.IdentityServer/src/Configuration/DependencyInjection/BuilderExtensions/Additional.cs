@@ -277,6 +277,20 @@ public static class IdentityServerBuilderExtensionsAdditional
     }
 
     /// <summary>
+    /// Adds the provider of the scope an authorize request is validated with when the client sends none.
+    /// </summary>
+    /// <typeparam name="T">The concrete <see cref="IAuthorizeDefaultScopeProvider"/> implementation to register.</typeparam>
+    /// <param name="builder">The builder.</param>
+    /// <returns>The same <paramref name="builder"/> instance so that additional calls can be chained.</returns>
+    public static IIdentityServerBuilder AddAuthorizeDefaultScopeProvider<T>(this IIdentityServerBuilder builder)
+        where T : class, IAuthorizeDefaultScopeProvider
+    {
+        builder.Services.AddTransient<IAuthorizeDefaultScopeProvider, T>();
+
+        return builder;
+    }
+
+    /// <summary>
     /// Adds the custom authorize request validator.
     /// </summary>
     /// <typeparam name="T">The concrete <see cref="ICustomAuthorizeRequestValidator"/> implementation to register.</typeparam>

@@ -35,6 +35,7 @@ public class Authorize_PushedAuthorizationRequests
         new JwtRequestValidator("", new NopTelemetryService(), new Mock<ILogger<JwtRequestValidator>>().Object);
     private readonly Mock<IJwtRequestUriHttpClient> jwtRequestUriHttpClient = new();
     private readonly Mock<ITelemetryService> telemetry = new();
+    private readonly Mock<IAuthorizeDefaultScopeProvider> defaultScopeProvider = new();
 
     private const string ClientIdentifer = "parClient";
     private readonly NameValueCollection validAuthorizeParameters = new NameValueCollection();
@@ -244,6 +245,26 @@ public class Authorize_PushedAuthorizationRequests
         parService.Verify(s => s.RemoveRequestAsync(requestUri), Times.Once);
     }
    
+    [Fact]
+    public async Task IAuthorizeRequestValidator_Validate_ShouldUseDefaultScope_When_PushedRequestHasNoScope()
+    {
+        // Arrange
+        const string requestUri = "urn:ietf:params:oauth:request_uri:no-scope";
+        validAuthorizeParameters.Remove(OidcConstants.AuthorizeRequest.Scope);
+        defaultScopeProvider.Setup(p => p.GetDefaultScopeAsync(parClient))
+            .ReturnsAsync(IdentityServerConstants.StandardScopes.OpenId);
+
+        var parameters = SetupValidParRequest(requestUri);
+        var subject = CreateSut();
+
+        // Act
+        var result = await subject.ValidateAsync(parameters);
+
+        // Assert
+        result.IsError.Should().BeFalse();
+        result.ValidatedRequest.RequestedScopes.Should().Equal(IdentityServerConstants.StandardScopes.OpenId);
+    }
+
     private NameValueCollection SetupValidParRequest(string requestUri )
     {
         var parRequestParameters = new NameValueCollection
@@ -269,6 +290,7 @@ public class Authorize_PushedAuthorizationRequests
             jwtRequestValidator,
             jwtRequestUriHttpClient.Object,
             parService.Object,
+            defaultScopeProvider.Object,
             telemetry.Object,
             logger.Object);
     }
