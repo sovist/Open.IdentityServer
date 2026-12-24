@@ -3,7 +3,10 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
+using Open.IdentityServer.Endpoints.Results;
 using Open.IdentityServer.Extensions;
+using Open.IdentityServer.Hosting;
+using Open.IdentityServer.Validation;
 
 namespace Open.IdentityServer.ResponseHandling;
 
@@ -75,4 +78,32 @@ public class InteractionResponse
     /// The redirect URL.
     /// </value>
     public string RedirectUrl { get; set; }
+
+    /// <summary>
+    /// Gets the result that sends the user to the page the interaction needs.
+    /// A derived response can override it to return a result of its own.
+    /// </summary>
+    /// <param name="request">The validated authorize request.</param>
+    /// <returns>The endpoint result, or <see langword="null"/> when no interaction is needed and the authorize response can be created.</returns>
+    public virtual IEndpointResult GetInteractionResult(ValidatedAuthorizeRequest request)
+    {
+        if (IsLogin)
+        {
+            return new LoginPageResult(request);
+        }
+        if (IsCreateAccount)
+        {
+            return new CreateAccountPageResult(request);
+        }
+        if (IsConsent)
+        {
+            return new ConsentPageResult(request);
+        }
+        if (IsRedirect)
+        {
+            return new CustomRedirectResult(request, RedirectUrl);
+        }
+
+        return null;
+    }
 }

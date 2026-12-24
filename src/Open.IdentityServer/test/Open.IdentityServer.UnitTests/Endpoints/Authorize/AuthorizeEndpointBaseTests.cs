@@ -478,6 +478,36 @@ public class AuthorizeEndpointBaseTests
             _telemetry.Object);
     }
 
+    [Fact]
+    [Trait("Category", Category)]
+    public async Task AuthorizeEndpoint_ProcessAuthorizeRequest_ShouldReturnResultOfDerivedInteractionResponse_When_ItIsOverridden()
+    {
+        // Arrange
+        var response = new CustomInteractionResponse { RedirectUrl = "/custom" };
+        _stubInteractionGenerator.Response = response;
+
+        // Act
+        var result = await _subject.ProcessAuthorizeRequestAsync(_params, _user, null);
+
+        // Assert
+        result.Should().BeSameAs(response.Result);
+        response.Request.Should().BeSameAs(_validatedAuthorizeRequest);
+    }
+
+    private class CustomInteractionResponse : InteractionResponse
+    {
+        public IEndpointResult Result { get; } = Mock.Of<IEndpointResult>();
+
+        public ValidatedAuthorizeRequest Request { get; private set; }
+
+        public override IEndpointResult GetInteractionResult(ValidatedAuthorizeRequest request)
+        {
+            Request = request;
+
+            return Result;
+        }
+    }
+
     internal class TestAuthorizeEndpoint : AuthorizeEndpointBase
     {
         public TestAuthorizeEndpoint(

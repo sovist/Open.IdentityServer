@@ -107,27 +107,17 @@ internal abstract class AuthorizeEndpointBase : IEndpointHandler
         LogRequest(request);
 
         // determine user interaction
-        var interactionResult = await _interactionGenerator.ProcessInteractionAsync(request, consent);
-        if (interactionResult.IsError)
+        var interactionResponse = await _interactionGenerator.ProcessInteractionAsync(request, consent);
+        if (interactionResponse.IsError)
         {
             await ConsumeParStateIfPresentAsync(request);
-            return await CreateErrorResultAsync("Interaction generator error", request, interactionResult.Error, interactionResult.ErrorDescription, false);
+            return await CreateErrorResultAsync("Interaction generator error", request, interactionResponse.Error, interactionResponse.ErrorDescription, false);
         }
-        if (interactionResult.IsLogin)
+
+        var interactionResult = interactionResponse.GetInteractionResult(request);
+        if (interactionResult != null)
         {
-            return new LoginPageResult(request);
-        }
-        if (interactionResult.IsCreateAccount)
-        {
-            return new CreateAccountPageResult(request);
-        }
-        if (interactionResult.IsConsent)
-        {
-            return new ConsentPageResult(request);
-        }
-        if (interactionResult.IsRedirect)
-        {
-            return new CustomRedirectResult(request, interactionResult.RedirectUrl);
+            return interactionResult;
         }
 
         var response = await _authorizeResponseGenerator.CreateResponseAsync(request);
